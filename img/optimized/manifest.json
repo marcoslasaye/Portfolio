@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-30T15:51:35.170Z",
+  "generatedAt": "2026-11-26T12:52:11.915Z",
   "items": [
     {
       "source": "img/AerialView_BlueCoralKarimunjawa_min.webp",
@@ -170,6 +170,26 @@
       "originalHeight": 512,
       "bytesIn": 22081,
       "bytesOut": 3972
+    },
+    {
+      "source": "img/desdeBali.webp",
+      "output": "img/optimized/desdeBali.webp",
+      "width": 800,
+      "height": 400,
+      "originalWidth": 1906,
+      "originalHeight": 840,
+      "bytesIn": 192360,
+      "bytesOut": 20686
+    },
+    {
+      "source": "img/kuka-web.webp",
+      "output": "img/optimized/kuka-web.webp",
+      "width": 800,
+      "height": 400,
+      "originalWidth": 1896,
+      "originalHeight": 842,
+      "bytesIn": 1100994,
+      "bytesOut": 40738
     }
   ]
 }
