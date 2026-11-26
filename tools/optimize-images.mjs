@@ -120,7 +120,23 @@ async function main() {
 
   await mkdir(OUT_DIR, { recursive: true });
 
-  const manifest = [];
+  // Cargar manifest existente para no perder entradas de procesamientos previos.
+  let existingManifest = [];
+  try {
+    const existingContent = await readFile(path.join(OUT_DIR, 'manifest.json'), 'utf8');
+    existingManifest = JSON.parse(existingContent).items || [];
+  } catch {
+    // Si no hay manifest previo, seguimos con uno vacío.
+  }
+
+  // Construir un mapa por output path para merge fácil.
+  // El manifest existente ya usa output paths absolutizados (img/optimized/foo.webp).
+  const existingByOutput = new Map();
+  for (const item of existingManifest) {
+    existingByOutput.set(item.output, item);
+  }
+
+  const newManifest = [];
   let totalIn = 0;
   let totalOut = 0;
 
@@ -164,7 +180,7 @@ async function main() {
     totalIn += bytesIn;
     totalOut += info.size;
 
-    manifest.push({
+    newManifest.push({
       source: `img/${name}`,
       output: `img/optimized/${outputName}`,
       width: info.width,
@@ -181,12 +197,20 @@ async function main() {
     );
   }
 
-  if (manifest.length === 0) {
+  if (newManifest.length === 0) {
     console.log(
       '\nNo hay originales disponibles (los ya convertidos se limpian del repo).\nNada que hacer: se conserva el manifest y los .webp existentes.'
     );
     return;
   }
+
+  // Merge: conservar entradas existentes que no fueron reprocesadas, e incluir las nuevas.
+  const mergedByOutput = new Map(existingByOutput); // start con las antiguas
+  for (const item of newManifest) {
+    mergedByOutput.set(item.output, item); // actualiza o agrega
+  }
+
+  const mergedItems = Array.from(mergedByOutput.values());
 
   // Imagen de preview para og:image / twitter:image (1200x630, formato social).
   // Los originales pueden no estar en el repo (se limpian para ahorrar espacio),
@@ -204,12 +228,13 @@ async function main() {
 
   await writeFile(
     path.join(OUT_DIR, 'manifest.json'),
-    `${JSON.stringify({ generatedAt: new Date().toISOString(), items: manifest }, null, 2)}\n`
+    `${JSON.stringify({ generatedAt: new Date().toISOString(), items: mergedItems }, null, 2)}\n`
   );
 
   console.log(
-    `\nTotal: ${manifest.length} imagenes  ${formatKb(totalIn)} => ${formatKb(totalOut)}  (-${(100 - (totalOut / totalIn) * 100).toFixed(0)}%)`
+    `\nProcesadas ahora: ${newManifest.length}  ${formatKb(totalIn)} => ${formatKb(totalOut)}  (-${(100 - (totalOut / totalIn) * 100).toFixed(0)}%)`
   );
+  console.log(`Manifest: ${mergedItems.length} entradas`);
 }
 
 main().catch((error) => {
