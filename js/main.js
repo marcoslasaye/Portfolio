@@ -23,6 +23,14 @@ menuBtn?.addEventListener('click', () => {
   menuBtn.setAttribute('aria-expanded', String(expanded));
 });
 
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && menu && !menu.classList.contains('hidden')) {
+    menu.classList.add('hidden');
+    menuBtn?.setAttribute('aria-expanded', 'false');
+    menuBtn?.focus();
+  }
+});
+
 // Generate matrix effect
 function generateMatrix() {
   const matrixContainer = document.getElementById('matrix-container');

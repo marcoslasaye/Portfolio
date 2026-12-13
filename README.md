@@ -1,16 +1,19 @@
-## Hi there 👋
+# Marcos López Sapitri — Portfolio
 
-<!--
-**marcoslasaye/marcoslasaye** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Personal portfolio showcasing web development, graphic design, video editing, and digital marketing projects.
 
-Here are some ideas to get you started:
+**Live site:** https://marcoslasaye.github.io/Portfolio/
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Stack
+
+- Static HTML (`index.html`, `contact.html`)
+- Tailwind CSS (`src/tailwind.css` -> `css/tailwind.css`) + custom CSS (`css/main.css`, `css/fonts.css`)
+- Vanilla JavaScript (`js/main.js`)
+- Local self-hosted `Orbitron` font (`@fontsource/orbitron`) and WebP-optimized images (`sharp`)
+
+## Scripts
+
+- `npm run copy:fonts` — Copies `@fontsource/orbitron` WOFF2 files into `fonts/` and generates `css/fonts.css`.
+- `npm run optimize:images` — Converts and resizes referenced images into `img/optimized/` and updates `img/optimized/manifest.json`.
+- `npm run build:css` — Builds and minifies `css/tailwind.css` from `src/tailwind.css`.
+- `npm run watch:css` — Watches `src/tailwind.css` and rebuilds `css/tailwind.css` on change.

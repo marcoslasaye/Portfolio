@@ -139,65 +139,77 @@ async function main() {
   const newManifest = [];
   let totalIn = 0;
   let totalOut = 0;
+  let failedCount = 0;
 
   for (const name of [...refs].sort()) {
     if (IGNORED.test(name) || GENERATED.test(name)) continue;
 
-    const sourcePath = await resolveSource(name);
-    if (!sourcePath) {
-      console.warn(`AVISO: no se encontro el original de ${name} (se omite)`);
+    try {
+      const sourcePath = await resolveSource(name);
+      if (!sourcePath) {
+        console.warn(`AVISO: no se encontro el original de ${name} (se omite)`);
+        continue;
+      }
+
+      const overrideKey = path.parse(name).name;
+      const maxWidth = WIDTH_OVERRIDES[overrideKey] ?? CARD_MAX_WIDTH;
+      const outputName = `${path.parse(name).name}.webp`;
+
+      const image = sharp(sourcePath, { failOn: 'none' });
+      const meta = await image.metadata();
+
+      // Las cards se recortan al encuadre 2:1 que ya aplica object-cover.
+      // Las que tienen override propio conservan su relacion de aspecto.
+      const isCard = !(overrideKey in WIDTH_OVERRIDES);
+      const targetWidth = Math.min(maxWidth, meta.width ?? maxWidth);
+      const resizeOptions = isCard
+        ? {
+            width: targetWidth,
+            height: Math.round(targetWidth / CARD_ASPECT_RATIO),
+            fit: 'cover',
+            position: CROP_POSITION[overrideKey] ?? 'centre',
+          }
+        : { width: maxWidth, withoutEnlargement: true };
+
+      const { data, info } = await image
+        .resize(resizeOptions)
+        .webp({ quality: QUALITY, effort: 5 })
+        .toBuffer({ resolveWithObject: true });
+
+      await writeFile(path.join(OUT_DIR, outputName), data);
+
+      const bytesIn = await sizeOf(sourcePath);
+      totalIn += bytesIn;
+      totalOut += info.size;
+
+      newManifest.push({
+        source: `img/${name}`,
+        output: `img/optimized/${outputName}`,
+        width: info.width,
+        height: info.height,
+        originalWidth: meta.width ?? null,
+        originalHeight: meta.height ?? null,
+        bytesIn,
+        bytesOut: info.size,
+      });
+
+      const saved = bytesIn > 0 ? `${(100 - (info.size / bytesIn) * 100).toFixed(0)}%` : 'n/a';
+      console.log(
+        `${name} -> ${outputName}  ${meta.width ?? '?'}x${meta.height ?? '?'} => ${info.width}x${info.height}  ${formatKb(bytesIn)} => ${formatKb(info.size)}  (-${saved})`
+      );
+    } catch (error) {
+      console.error(`ERROR procesando ${name}:`, error);
+      failedCount += 1;
       continue;
     }
-
-    const overrideKey = path.parse(name).name;
-    const maxWidth = WIDTH_OVERRIDES[overrideKey] ?? CARD_MAX_WIDTH;
-    const outputName = `${path.parse(name).name}.webp`;
-
-    const image = sharp(sourcePath, { failOn: 'none' });
-    const meta = await image.metadata();
-
-    // Las cards se recortan al encuadre 2:1 que ya aplica object-cover.
-    // Las que tienen override propio conservan su relacion de aspecto.
-    const isCard = !(overrideKey in WIDTH_OVERRIDES);
-    const targetWidth = Math.min(maxWidth, meta.width ?? maxWidth);
-    const resizeOptions = isCard
-      ? {
-          width: targetWidth,
-          height: Math.round(targetWidth / CARD_ASPECT_RATIO),
-          fit: 'cover',
-          position: CROP_POSITION[overrideKey] ?? 'centre',
-        }
-      : { width: maxWidth, withoutEnlargement: true };
-
-    const { data, info } = await image
-      .resize(resizeOptions)
-      .webp({ quality: QUALITY, effort: 5 })
-      .toBuffer({ resolveWithObject: true });
-
-    await writeFile(path.join(OUT_DIR, outputName), data);
-
-    const bytesIn = await sizeOf(sourcePath);
-    totalIn += bytesIn;
-    totalOut += info.size;
-
-    newManifest.push({
-      source: `img/${name}`,
-      output: `img/optimized/${outputName}`,
-      width: info.width,
-      height: info.height,
-      originalWidth: meta.width ?? null,
-      originalHeight: meta.height ?? null,
-      bytesIn,
-      bytesOut: info.size,
-    });
-
-    const saved = bytesIn > 0 ? `${(100 - (info.size / bytesIn) * 100).toFixed(0)}%` : 'n/a';
-    console.log(
-      `${name} -> ${outputName}  ${meta.width ?? '?'}x${meta.height ?? '?'} => ${info.width}x${info.height}  ${formatKb(bytesIn)} => ${formatKb(info.size)}  (-${saved})`
-    );
   }
 
   if (newManifest.length === 0) {
+    if (failedCount > 0) {
+      console.error(`\nFallaron ${failedCount} imagen(es) y no se genero ninguna nueva.`);
+      process.exitCode = 1;
+      return;
+    }
     console.log(
       '\nNo hay originales disponibles (los ya convertidos se limpian del repo).\nNada que hacer: se conserva el manifest y los .webp existentes.'
     );
@@ -235,6 +247,11 @@ async function main() {
     `\nProcesadas ahora: ${newManifest.length}  ${formatKb(totalIn)} => ${formatKb(totalOut)}  (-${(100 - (totalOut / totalIn) * 100).toFixed(0)}%)`
   );
   console.log(`Manifest: ${mergedItems.length} entradas`);
+
+  if (failedCount > 0) {
+    console.error(`\nADVERTENCIA: fallaron ${failedCount} imagen(es).`);
+    process.exitCode = 1;
+  }
 }
 
 main().catch((error) => {
