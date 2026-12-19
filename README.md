@@ -6,7 +6,7 @@ Personal portfolio showcasing web development, graphic design, video editing, an
 
 ## Stack
 
-- Static HTML (`index.html`, `contact.html`)
+- Static HTML (`webs.html`, `sosmed.html`, `contact.html`)
 - Tailwind CSS (`src/tailwind.css` -> `css/tailwind.css`) + custom CSS (`css/main.css`, `css/fonts.css`)
 - Vanilla JavaScript (`js/main.js`)
 - Local self-hosted `Orbitron` font (`@fontsource/orbitron`) and WebP-optimized images (`sharp`)

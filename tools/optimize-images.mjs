@@ -3,7 +3,7 @@
  *
  * Uso: npm run optimize:images
  *
- * - Detecta que imagenes usa realmente el HTML (index.html, contact.html).
+ * - Detecta que imagenes usa realmente el HTML (webs.html, sosmed.html, contact.html).
  * - Redimensiona segun el rol: las cards del grid renderizan ~400px de CSS,
  *   asi que 800px cubre pantallas retina sin desperdiciar bytes.
  * - Nunca sobreescribe los originales: todo sale a img/optimized/.
@@ -17,7 +17,7 @@ import sharp from 'sharp';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC_DIR = path.join(ROOT, 'img');
 const OUT_DIR = path.join(SRC_DIR, 'optimized');
-const HTML_FILES = ['index.html', 'contact.html'];
+const HTML_FILES = ['webs.html', 'sosmed.html', 'contact.html'];
 
 /** Ancho maximo por defecto (cards del grid). */
 const CARD_MAX_WIDTH = 800;
