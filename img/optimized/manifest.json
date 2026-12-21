@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T05:58:02.085Z",
+  "generatedAt": "2026-12-21T04:36:38.279Z",
   "items": [
     {
       "source": "img/AerialView_BlueCoralKarimunjawa_min.webp",
@@ -190,6 +190,16 @@
       "originalHeight": 842,
       "bytesIn": 1100994,
       "bytesOut": 40738
+    },
+    {
+      "source": "img/kuka-seo-proof.webp",
+      "output": "img/optimized/kuka-seo-proof.webp",
+      "width": 800,
+      "height": 400,
+      "originalWidth": 1853,
+      "originalHeight": 873,
+      "bytesIn": 150072,
+      "bytesOut": 16956
     }
   ]
 }
