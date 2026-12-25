@@ -8,3 +8,5 @@ Thumbs.db
 
 # Config local de Engram (nombre canonico del proyecto)
 .engram/
+
+!.engram/config.json
